@@ -23,6 +23,7 @@ export class GranaryGame {
     this.siloLoad = 25; // 0..100
     this.temp = 28; // 20..120 °C
     this.rheostat = 0.45; // 0.1..1.0 resistance setting
+    this.targetRheostat = 0.70;
     this.conveyorOffset = 0;
     this.conveyorSpeed = 60;
     this.warningTimer = 0;
@@ -111,16 +112,42 @@ export class GranaryGame {
     const halfW = this.chute.width / 2 + 12;
     this.chute.x = Math.max(halfW, Math.min(this.width - halfW, this.chute.x));
 
-    // Rheostat adjustment (keyboard + mouse click/drag on gauge)
-    let rheoDir = 0;
-    if (this.input.isDown("ArrowUp") || this.input.isDown("KeyW")) rheoDir += 1;
-    if (this.input.isDown("ArrowDown") || this.input.isDown("KeyS")) rheoDir -= 1;
-    this.rheostat = Math.max(0.1, Math.min(1.0, this.rheostat + rheoDir * 0.65 * dt));
+    // Rheostat adjustment (keyboard step + mouse click on gauge) with move budget
+    if (this.movesRemaining > 0) {
+      let adjusted = false;
+      if (this.input.wasJustPressed("ArrowUp") || this.input.wasJustPressed("KeyW")) {
+        this.rheostat = Math.min(1.0, Math.round((this.rheostat + 0.05) * 100) / 100);
+        adjusted = true;
+      } else if (this.input.wasJustPressed("ArrowDown") || this.input.wasJustPressed("KeyS")) {
+        this.rheostat = Math.max(0.1, Math.round((this.rheostat - 0.05) * 100) / 100);
+        adjusted = true;
+      }
 
-    const p = this.input.pointer;
-    if (p.down && p.x >= 14 && p.x <= 56 && p.y >= 30 && p.y <= 222) {
-      const ratio = 1 - (p.y - 36) / 180;
-      this.rheostat = Math.max(0.1, Math.min(1.0, ratio));
+      const p = this.input.pointer;
+      if (p.clicked && p.x >= 14 && p.x <= 56 && p.y >= 30 && p.y <= 222) {
+        const ratio = 1 - (p.y - 36) / 180;
+        this.rheostat = Math.max(0.1, Math.min(1.0, Math.round(ratio * 20) / 20));
+        adjusted = true;
+      }
+
+      if (adjusted) {
+        this.movesRemaining = Math.max(0, this.movesRemaining - 1);
+        // Refund 1 move only on exact target match
+        if (Math.abs(this.rheostat - this.targetRheostat) < 0.03) {
+          this.movesRemaining += 1;
+          this.audio.catchGrain();
+          this.targetRheostat = Math.round((0.2 + Math.random() * 0.7) * 20) / 20;
+        }
+      }
+    } else if (
+      this.input.wasJustPressed("ArrowUp") ||
+      this.input.wasJustPressed("KeyW") ||
+      this.input.wasJustPressed("ArrowDown") ||
+      this.input.wasJustPressed("KeyS") ||
+      this.input.wasJustPressed("Space")
+    ) {
+      this.warningTimer = 1.4;
+      this.warningMessage = "OUT OF MOVES! ADJUSTMENTS LOCKED";
     }
 
     // Smoothly interpolate conveyor speed from rheostat resistance
@@ -128,13 +155,13 @@ export class GranaryGame {
     this.conveyorSpeed += (targetSpeed - this.conveyorSpeed) * Math.min(1, dt * 8);
     this.conveyorOffset = (this.conveyorOffset + this.conveyorSpeed * dt) % 32;
 
-    // Steam vent
+    // Steam vent (requires remaining moves)
     if (this.ventCooldown > 0) this.ventCooldown -= dt;
     if (this.warningTimer > 0) this.warningTimer -= dt;
     for (const c of this.conveyors) {
       if (c.dangerTimer > 0) c.dangerTimer -= dt;
     }
-    if (this.input.wasJustPressed("Space") && this.ventCooldown <= 0) {
+    if (this.input.wasJustPressed("Space") && this.ventCooldown <= 0 && this.movesRemaining > 0) {
       this.temp = Math.max(20, this.temp - 18);
       this.movesRemaining = Math.max(0, this.movesRemaining - 1);
       this.ventCooldown = 1.6;
@@ -371,6 +398,16 @@ export class GranaryGame {
   _renderRheostatControl(x, y, w, h) {
     this._renderGauge(x, y, w, h, this.rheostat, "#f59e0b", `${Math.round(this.rheostat * 100)}Ω`);
     const ctx = this.ctx;
+
+    // Target resistance notch (exact match refunds 1 move)
+    const targetY = y + h * (1 - this.targetRheostat);
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 6, targetY);
+    ctx.lineTo(x + w + 6, targetY);
+    ctx.stroke();
+
     const handleY = y + h * (1 - this.rheostat);
     ctx.fillStyle = "#fef3c7";
     ctx.strokeStyle = "#d97706";
