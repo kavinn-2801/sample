@@ -25,6 +25,12 @@ export class GranaryGame {
     this.rheostat = 0.45; // 0.1..1.0 resistance setting
     this.conveyorOffset = 0;
     this.conveyorSpeed = 60;
+    this.warningTimer = 0;
+    this.warningMessage = "";
+    this.conveyors = [
+      { x1: 200, y1: 145, x2: 420, y2: 175, dangerTimer: 0 },
+      { x1: 540, y1: 175, x2: 740, y2: 135, dangerTimer: 0 },
+    ];
 
     this.chute = {
       x: this.width / 2,
@@ -124,6 +130,10 @@ export class GranaryGame {
 
     // Steam vent
     if (this.ventCooldown > 0) this.ventCooldown -= dt;
+    if (this.warningTimer > 0) this.warningTimer -= dt;
+    for (const c of this.conveyors) {
+      if (c.dangerTimer > 0) c.dangerTimer -= dt;
+    }
     if (this.input.wasJustPressed("Space") && this.ventCooldown <= 0) {
       this.temp = Math.max(20, this.temp - 18);
       this.movesRemaining = Math.max(0, this.movesRemaining - 1);
@@ -167,6 +177,27 @@ export class GranaryGame {
     for (let i = this.grains.length - 1; i >= 0; i--) {
       const g = this.grains[i];
       g.y += g.vy * dt;
+
+      // Check collision with conveyor sections
+      let hitConveyor = false;
+      for (const c of this.conveyors) {
+        if (this._pointToSegmentDist(g.x, g.y, c.x1, c.y1, c.x2, c.y2) <= g.radius + 8) {
+          hitConveyor = true;
+          if (g.type === "ember") {
+            this.temp += 8;
+            c.dangerTimer = 1.2;
+            this.warningTimer = 1.8;
+            this.warningMessage = "DANGER: EMBER HIT CONVEYOR!";
+            this.audio.overheat();
+            this._spawnBurst(g.x, g.y, "#ef4444");
+          } else {
+            this._spawnBurst(g.x, g.y, "#fbbf24");
+          }
+          this.grains.splice(i, 1);
+          break;
+        }
+      }
+      if (hitConveyor) continue;
 
       const hitX = Math.abs(g.x - this.chute.x) <= this.chute.width / 2 + g.radius;
       const hitY =
@@ -304,6 +335,19 @@ export class GranaryGame {
       ctx.textAlign = "center";
       ctx.fillText("PAUSED — PRESS P TO RESUME", this.width / 2, this.height / 2);
     }
+
+    // Visual warning banner for dangerous collisions or overheat
+    if (this.warningTimer > 0 || this.temp >= 80) {
+      const msg = this.warningTimer > 0 ? this.warningMessage : "WARNING: HIGH COIL TEMPERATURE!";
+      ctx.fillStyle = "rgba(239, 68, 68, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(this.width / 2 - 190, 14, 380, 32, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 14px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(msg, this.width / 2, 35);
+    }
   }
 
   _renderGauge(x, y, w, h, ratio, color, label) {
@@ -383,8 +427,9 @@ export class GranaryGame {
     this._drawChutePipe(ctx, 742, 220, 620, 310);
 
     // 5. Conveyor Belts (upper-left to center, and mid-tier)
-    this._drawConveyor(ctx, 200, 145, 420, 175);
-    this._drawConveyor(ctx, 540, 175, 740, 135);
+    for (const c of this.conveyors) {
+      this._drawConveyor(ctx, c.x1, c.y1, c.x2, c.y2, c.dangerTimer > 0);
+    }
 
     // 6. Auger Hoppers (mid-tier & lower-tier)
     this._drawAugerHopper(ctx, 320, 324, 68, 48);
@@ -468,7 +513,7 @@ export class GranaryGame {
     ctx.stroke();
   }
 
-  _drawConveyor(ctx, x1, y1, x2, y2) {
+  _drawConveyor(ctx, x1, y1, x2, y2, isDanger = false) {
     const angle = Math.atan2(y2 - y1, x2 - x1);
     const len = Math.hypot(x2 - x1, y2 - y1);
 
@@ -477,8 +522,8 @@ export class GranaryGame {
     ctx.rotate(angle);
 
     // Belt frame
-    ctx.fillStyle = "#29231d";
-    ctx.strokeStyle = "#d97706";
+    ctx.fillStyle = isDanger ? "#451a1a" : "#29231d";
+    ctx.strokeStyle = isDanger ? "#ef4444" : "#d97706";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(0, -8, len, 16, 8);
@@ -597,5 +642,14 @@ export class GranaryGame {
         }
       }
     }
+  }
+
+  _pointToSegmentDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 }
