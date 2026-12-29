@@ -281,70 +281,194 @@ export class GranaryGame {
   }
 
   _renderFactoryBackground(ctx) {
-    // Warm industrial sky/wall gradient
+    // 1. Industrial sky & backdrop gradient
     const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
-    bgGrad.addColorStop(0, "#1c1611");
-    bgGrad.addColorStop(0.65, "#14100c");
-    bgGrad.addColorStop(1, "#0b0907");
+    bgGrad.addColorStop(0, "#1e242b");
+    bgGrad.addColorStop(0.55, "#191512");
+    bgGrad.addColorStop(1, "#0d0b09");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Distant factory silhouettes (silos & smokestacks)
-    ctx.fillStyle = "#1f1914";
-    ctx.fillRect(80, 140, 74, 340);
-    ctx.beginPath();
-    ctx.arc(117, 140, 37, Math.PI, 0);
-    ctx.fill();
+    // 2. Terraced concrete/steel platforms (3 tiers)
+    const terraces = [
+      { x: 0, y: 165, w: 310, h: 16 },     // Upper-left receiving deck
+      { x: 650, y: 150, w: 310, h: 16 },   // Upper-right elevator headhouse deck
+      { x: 180, y: 310, w: 600, h: 14 },   // Mid-level processing catwalk
+    ];
+    for (const t of terraces) {
+      ctx.fillStyle = "#2b2622";
+      ctx.fillRect(t.x, t.y, t.w, t.h);
+      ctx.strokeStyle = "#6b5438";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(t.x, t.y, t.w, t.h);
 
-    ctx.fillRect(166, 175, 58, 305);
-    ctx.beginPath();
-    ctx.arc(195, 175, 29, Math.PI, 0);
-    ctx.fill();
-
-    ctx.fillRect(730, 120, 82, 360);
-    ctx.beginPath();
-    ctx.arc(771, 120, 41, Math.PI, 0);
-    ctx.fill();
-
-    // Smokestack
-    ctx.fillRect(838, 70, 26, 410);
-
-    // Overhead steel truss & conveyor beam
-    ctx.strokeStyle = "#2e251d";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, 88);
-    ctx.lineTo(this.width, 88);
-    ctx.moveTo(0, 108);
-    ctx.lineTo(this.width, 108);
-    ctx.stroke();
-
-    ctx.lineWidth = 2;
-    for (let x = 0; x < this.width; x += 48) {
+      // Safety railing above each terrace
+      ctx.strokeStyle = "#9ca3af";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(x, 88);
-      ctx.lineTo(x + 24, 108);
-      ctx.lineTo(x + 48, 88);
+      ctx.moveTo(t.x, t.y - 14);
+      ctx.lineTo(t.x + t.w, t.y - 14);
+      for (let rx = t.x + 16; rx < t.x + t.w; rx += 36) {
+        ctx.moveTo(rx, t.y);
+        ctx.lineTo(rx, t.y - 14);
+      }
       ctx.stroke();
     }
 
-    // Subtle amber factory lights
-    for (let x = 160; x <= 800; x += 320) {
-      const glow = ctx.createRadialGradient(x, 112, 4, x, 112, 110);
-      glow.addColorStop(0, "rgba(245, 158, 11, 0.16)");
+    // 3. Grain Silos (Left & Right clusters)
+    this._drawSilo(ctx, 56, 181, 66, 327, 0.72);
+    this._drawSilo(ctx, 134, 210, 56, 298, 0.55);
+    this._drawSilo(ctx, 742, 166, 72, 342, 0.85);
+    this._drawSilo(ctx, 826, 198, 60, 310, 0.42);
+
+    // 4. Grain Chutes (angled steel chutes feeding lower hoppers)
+    this._drawChutePipe(ctx, 190, 235, 310, 310);
+    this._drawChutePipe(ctx, 742, 220, 620, 310);
+
+    // 5. Conveyor Belts (upper-left to center, and mid-tier)
+    this._drawConveyor(ctx, 200, 145, 420, 175);
+    this._drawConveyor(ctx, 540, 175, 740, 135);
+
+    // 6. Auger Hoppers (mid-tier & lower-tier)
+    this._drawAugerHopper(ctx, 320, 324, 68, 48);
+    this._drawAugerHopper(ctx, 640, 324, 68, 48);
+
+    // 7. Warm amber industrial lighting
+    for (let x = 220; x <= 740; x += 260) {
+      const glow = ctx.createRadialGradient(x, 120, 4, x, 120, 130);
+      glow.addColorStop(0, "rgba(245, 158, 11, 0.14)");
       glow.addColorStop(1, "rgba(245, 158, 11, 0)");
       ctx.fillStyle = glow;
-      ctx.fillRect(x - 110, 112, 220, 220);
+      ctx.fillRect(x - 130, 120, 260, 260);
     }
 
-    // Factory floor
+    // 8. Factory floor
     ctx.fillStyle = "#19140f";
     ctx.fillRect(0, this.height - 32, this.width, 32);
-    ctx.strokeStyle = "#4a3b2c";
+    ctx.strokeStyle = "#d97706";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, this.height - 32);
     ctx.lineTo(this.width, this.height - 32);
+    ctx.stroke();
+  }
+
+  _drawSilo(ctx, x, y, w, h, fillRatio) {
+    // Domed roof
+    ctx.fillStyle = "#4b5563";
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y, w / 2, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+
+    // Silo body
+    const bodyGrad = ctx.createLinearGradient(x, y, x + w, y);
+    bodyGrad.addColorStop(0, "#2d2823");
+    bodyGrad.addColorStop(0.4, "#524940");
+    bodyGrad.addColorStop(1, "#221e1a");
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#181410";
+    ctx.strokeRect(x, y, w, h);
+
+    // Horizontal seam bands
+    ctx.strokeStyle = "#29231d";
+    ctx.lineWidth = 1.5;
+    for (let sy = y + 36; sy < y + h - 20; sy += 36) {
+      ctx.beginPath();
+      ctx.moveTo(x, sy);
+      ctx.lineTo(x + w, sy);
+      ctx.stroke();
+    }
+
+    // Sight glass showing grain level
+    const gx = x + w / 2 - 6;
+    const gy = y + 28;
+    const gh = Math.min(110, h - 60);
+    ctx.fillStyle = "#110e0b";
+    ctx.fillRect(gx, gy, 12, gh);
+    ctx.fillStyle = "#f59e0b";
+    const filled = gh * fillRatio;
+    ctx.fillRect(gx + 2, gy + gh - filled, 8, filled);
+  }
+
+  _drawChutePipe(ctx, x1, y1, x2, y2) {
+    ctx.strokeStyle = "#4b5563";
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  _drawConveyor(ctx, x1, y1, x2, y2) {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    // Belt frame
+    ctx.fillStyle = "#29231d";
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(0, -8, len, 16, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rollers
+    ctx.fillStyle = "#9ca3af";
+    for (let rx = 10; rx < len - 6; rx += 26) {
+      ctx.beginPath();
+      ctx.arc(rx, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Golden grain mounds on belt
+    ctx.fillStyle = "#fbbf24";
+    for (let gx = 22; gx < len - 18; gx += 32) {
+      ctx.beginPath();
+      ctx.arc(gx, -10, 5, Math.PI, 0);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  _drawAugerHopper(ctx, cx, y, w, h) {
+    // Funnel body
+    ctx.fillStyle = "#3b332b";
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2, y);
+    ctx.lineTo(cx + w / 2, y);
+    ctx.lineTo(cx + 14, y + h);
+    ctx.lineTo(cx - 14, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Auger screw spiral at base
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = -10; i <= 10; i += 5) {
+      ctx.moveTo(cx + i - 3, y + h + 2);
+      ctx.lineTo(cx + i + 3, y + h + 10);
+    }
     ctx.stroke();
   }
 }
