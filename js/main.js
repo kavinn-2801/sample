@@ -30,7 +30,7 @@ const optSound = document.getElementById("opt-sound");
 const optParticles = document.getElementById("opt-particles");
 const optSpeed = document.getElementById("opt-speed");
 
-const input = new InputHandler();
+const input = new InputHandler(canvas);
 const audio = new SoundFX();
 
 const game = new GranaryGame(canvas, input, audio, {

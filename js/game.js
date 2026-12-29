@@ -22,7 +22,9 @@ export class GranaryGame {
     this.movesRemaining = 25;
     this.siloLoad = 25; // 0..100
     this.temp = 28; // 20..120 °C
-    this.rheostat = 0.45; // 0..1 power setting
+    this.rheostat = 0.45; // 0.1..1.0 resistance setting
+    this.conveyorOffset = 0;
+    this.conveyorSpeed = 60;
 
     this.chute = {
       x: this.width / 2,
@@ -101,11 +103,21 @@ export class GranaryGame {
     const halfW = this.chute.width / 2 + 12;
     this.chute.x = Math.max(halfW, Math.min(this.width - halfW, this.chute.x));
 
-    // Rheostat adjustment
+    // Rheostat adjustment (keyboard + mouse click/drag on gauge)
     let rheoDir = 0;
     if (this.input.isDown("ArrowUp") || this.input.isDown("KeyW")) rheoDir += 1;
     if (this.input.isDown("ArrowDown") || this.input.isDown("KeyS")) rheoDir -= 1;
     this.rheostat = Math.max(0.1, Math.min(1.0, this.rheostat + rheoDir * 0.65 * dt));
+
+    const p = this.input.pointer;
+    if (p.down && p.x >= 14 && p.x <= 56 && p.y >= 30 && p.y <= 222) {
+      const ratio = 1 - (p.y - 36) / 180;
+      this.rheostat = Math.max(0.1, Math.min(1.0, ratio));
+    }
+
+    // Connect resistance to conveyor speed (higher resistance = slower belt)
+    this.conveyorSpeed = 120 * (1.15 - this.rheostat);
+    this.conveyorOffset = (this.conveyorOffset + this.conveyorSpeed * dt) % 32;
 
     // Steam vent
     if (this.ventCooldown > 0) this.ventCooldown -= dt;
@@ -230,8 +242,8 @@ export class GranaryGame {
 
     this._renderFactoryBackground(ctx);
 
-    // Rheostat gauge on left
-    this._renderGauge(24, 36, 20, 180, this.rheostat, "#f59e0b", "RHEO");
+    // Rheostat interactive gauge on left
+    this._renderRheostatControl(24, 36, 20, 180);
     // Temp gauge on right
     const tempNorm = Math.min(1, Math.max(0, (this.temp - 20) / 80));
     const tempColor = this.temp > 80 ? "#ef4444" : "#22c55e";
@@ -296,6 +308,19 @@ export class GranaryGame {
     ctx.font = "bold 10px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(label, x + w / 2, y + h + 14);
+  }
+
+  _renderRheostatControl(x, y, w, h) {
+    this._renderGauge(x, y, w, h, this.rheostat, "#f59e0b", `${Math.round(this.rheostat * 100)}Ω`);
+    const ctx = this.ctx;
+    const handleY = y + h * (1 - this.rheostat);
+    ctx.fillStyle = "#fef3c7";
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x - 4, handleY - 5, w + 8, 10, 4);
+    ctx.fill();
+    ctx.stroke();
   }
 
   _renderFactoryBackground(ctx) {
@@ -454,9 +479,9 @@ export class GranaryGame {
       ctx.fill();
     }
 
-    // Golden grain mounds on belt
+    // Golden grain mounds on belt (animated by conveyorOffset)
     ctx.fillStyle = "#fbbf24";
-    for (let gx = 22; gx < len - 18; gx += 32) {
+    for (let gx = 16 + this.conveyorOffset; gx < len - 14; gx += 32) {
       ctx.beginPath();
       ctx.arc(gx, -10, 5, Math.PI, 0);
       ctx.fill();
