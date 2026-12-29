@@ -36,6 +36,8 @@ export class GranaryGame {
 
     this.grains = [];
     this.particles = [];
+    this.transportGrains = [];
+    this.transportSpawnTimer = 0;
     this.spawnTimer = 0;
     this.ventCooldown = 0;
     this.elapsed = 0;
@@ -205,6 +207,9 @@ export class GranaryGame {
       }
     }
 
+    // Update animated transport grains (silos -> conveyor 1 -> transfer -> hopper/floor)
+    this._updateTransportGrains(dt);
+
     // Check fail conditions
     if (this.temp >= 100) {
       this._triggerGameOver("RHEOSTAT OVERHEAT", "Coils exceeded 100°C. Vent steam with SPACE!");
@@ -259,6 +264,14 @@ export class GranaryGame {
       ctx.strokeStyle = g.type === "grain" ? "#fef3c7" : "#fca5a5";
       ctx.lineWidth = 1.5;
       ctx.stroke();
+    }
+
+    // Transport grains on conveyors & hoppers
+    for (const tg of this.transportGrains) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(tg.x, tg.y, 3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Chute
@@ -532,5 +545,57 @@ export class GranaryGame {
       ctx.lineTo(cx + i + 3, y + h + 10);
     }
     ctx.stroke();
+  }
+
+  _updateTransportGrains(dt) {
+    this.transportSpawnTimer += dt;
+    const spawnRate = Math.max(0.12, 0.45 - this.conveyorSpeed * 0.002);
+    if (this.transportSpawnTimer >= spawnRate && this.transportGrains.length < 40) {
+      this.transportSpawnTimer = 0;
+      // Spawn at start of Conveyor 1 (200, 145) -> (420, 175)
+      this.transportGrains.push({
+        x: 204,
+        y: 135,
+        vx: 0,
+        vy: 0,
+        stage: "belt1",
+        t: 0,
+      });
+    }
+
+    for (let i = this.transportGrains.length - 1; i >= 0; i--) {
+      const g = this.transportGrains[i];
+      if (g.stage === "belt1") {
+        g.t += (this.conveyorSpeed / 222) * dt;
+        g.x = 200 + g.t * 220;
+        g.y = 145 + g.t * 30 - 10;
+        if (g.t >= 1) {
+          g.stage = "drop";
+          g.vx = this.conveyorSpeed * 0.65;
+          g.vy = 20;
+        }
+      } else if (g.stage === "drop") {
+        g.vy += 320 * dt;
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+
+        // Collide with mid-level terrace (x: 180..780, y: 310)
+        if (g.y >= 307 && g.x >= 180 && g.x <= 780) {
+          g.y = 307;
+          g.vy = 0;
+          g.vx *= 0.85;
+          // Transfer into left auger hopper if near (320, 324)
+          if (Math.abs(g.x - 320) < 34) {
+            this.transportGrains.splice(i, 1);
+            continue;
+          }
+        }
+
+        // Collide with factory floor
+        if (g.y >= this.height - 35) {
+          this.transportGrains.splice(i, 1);
+        }
+      }
+    }
   }
 }
