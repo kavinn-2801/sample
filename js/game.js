@@ -115,8 +115,9 @@ export class GranaryGame {
       this.rheostat = Math.max(0.1, Math.min(1.0, ratio));
     }
 
-    // Connect resistance to conveyor speed (higher resistance = slower belt)
-    this.conveyorSpeed = 120 * (1.15 - this.rheostat);
+    // Smoothly interpolate conveyor speed from rheostat resistance
+    const targetSpeed = 120 * (1.15 - this.rheostat);
+    this.conveyorSpeed += (targetSpeed - this.conveyorSpeed) * Math.min(1, dt * 8);
     this.conveyorOffset = (this.conveyorOffset + this.conveyorSpeed * dt) % 32;
 
     // Steam vent
@@ -471,12 +472,30 @@ export class GranaryGame {
     ctx.fill();
     ctx.stroke();
 
-    // Rollers
-    ctx.fillStyle = "#9ca3af";
-    for (let rx = 10; rx < len - 6; rx += 26) {
+    // Moving belt cleats
+    ctx.strokeStyle = "#52463a";
+    ctx.lineWidth = 2;
+    for (let tx = 8 + (this.conveyorOffset % 16); tx < len - 8; tx += 16) {
       ctx.beginPath();
-      ctx.arc(rx, 0, 4, 0, Math.PI * 2);
+      ctx.moveTo(tx, -7);
+      ctx.lineTo(tx, 7);
+      ctx.stroke();
+    }
+
+    // Rotating rollers
+    const rollerAngle = (this.conveyorOffset / 32) * Math.PI * 2;
+    for (let rx = 10; rx < len - 6; rx += 26) {
+      ctx.fillStyle = "#9ca3af";
+      ctx.beginPath();
+      ctx.arc(rx, 0, 4.5, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(rx, 0);
+      ctx.lineTo(rx + Math.cos(rollerAngle) * 4, Math.sin(rollerAngle) * 4);
+      ctx.stroke();
     }
 
     // Golden grain mounds on belt (animated by conveyorOffset)
