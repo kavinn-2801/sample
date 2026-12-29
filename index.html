@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRANARY RHEOSTAT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-tag">SECTOR 04</span>
+        <h1>GRANARY RHEOSTAT</h1>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-box">
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SILO LOAD</span>
+          <span id="hud-load" class="stat-value">0%</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">TEMP</span>
+          <span id="hud-temp" class="stat-value">24°C</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SHIFT</span>
+          <span id="hud-level" class="stat-value">1</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-stage">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <div id="overlay-start" class="overlay active">
+        <div class="overlay-card">
+          <p class="eyebrow">THERMAL GRAIN CONTROL</p>
+          <h2>GRANARY RHEOSTAT</h2>
+          <p class="desc">
+            Regulate the granary's intake rheostat to keep grain flowing into the
+            <strong>Target Zone</strong> without overheating the coils or letting
+            spoilage moisture build up.
+          </p>
+          <div class="controls-hint">
+            <span><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> Move Chute</span>
+            <span><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd> Adjust Rheostat</span>
+            <span><kbd>Space</kbd> Vent Steam</span>
+          </div>
+          <button id="btn-start" class="btn-primary">START SHIFT</button>
+        </div>
+      </div>
+
+      <div id="overlay-gameover" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">SHIFT TERMINATED</p>
+          <h2 id="gameover-title">SYSTEM OVERLOAD</h2>
+          <p id="gameover-reason" class="desc">The rheostat coils exceeded safe limits.</p>
+          <div class="final-score-box">
+            <span>FINAL SCORE</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <button id="btn-restart" class="btn-primary">RESTART SHIFT</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <span>Move Chute: <strong>A / D</strong> or <strong>← / →</strong></span>
+      <span>Rheostat Power: <strong>W / S</strong> or <strong>↑ / ↓</strong></span>
+      <span>Vent Heat: <strong>SPACE</strong></span>
+      <span>Pause: <strong>P</strong></span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
