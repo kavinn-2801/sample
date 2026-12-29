@@ -42,17 +42,83 @@
       <div id="overlay-start" class="overlay active">
         <div class="overlay-card overlay-card-start">
           <img src="assets/logo.svg" alt="Granary Rheostat Logo" class="start-logo" />
-          <p class="desc">
-            Regulate the granary's intake rheostat to keep grain flowing into the
-            <strong>Target Zone</strong> without overheating the coils or letting
-            spoilage moisture build up.
-          </p>
-          <div class="controls-hint">
-            <span><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> Move Chute</span>
-            <span><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd> Adjust Rheostat</span>
-            <span><kbd>Space</kbd> Vent Steam</span>
+
+          <!-- Main Menu -->
+          <div id="menu-main" class="menu-panel active">
+            <div class="menu-buttons">
+              <button id="btn-play" class="btn-primary">PLAY</button>
+              <button id="btn-levels" class="btn-secondary">LEVELS</button>
+              <button id="btn-instructions" class="btn-secondary">INSTRUCTIONS</button>
+              <button id="btn-settings" class="btn-secondary">SETTINGS</button>
+            </div>
           </div>
-          <button id="btn-start" class="btn-primary">START SHIFT</button>
+
+          <!-- Instructions Panel -->
+          <div id="menu-instructions" class="menu-panel">
+            <h3 class="panel-title">OPERATOR INSTRUCTIONS</h3>
+            <p class="desc">
+              Keep the granary silo fed with golden grain while preventing the
+              rheostat coils from overheating. Avoid catching red embers!
+            </p>
+            <div class="controls-hint">
+              <span><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> Move Chute</span>
+              <span><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd> Adjust Rheostat</span>
+              <span><kbd>Space</kbd> Vent Steam (-18°C)</span>
+              <span><kbd>P</kbd> Pause / Resume</span>
+            </div>
+            <button class="btn-secondary btn-back" data-target="menu-main">BACK TO MENU</button>
+          </div>
+
+          <!-- Levels Panel -->
+          <div id="menu-levels" class="menu-panel">
+            <h3 class="panel-title">SELECT STARTING SHIFT</h3>
+            <div class="level-grid">
+              <button class="level-btn active" data-level="1">
+                <strong>SHIFT 1</strong>
+                <span>Intake Bay</span>
+              </button>
+              <button class="level-btn" data-level="2">
+                <strong>SHIFT 2</strong>
+                <span>Millworks</span>
+              </button>
+              <button class="level-btn" data-level="3">
+                <strong>SHIFT 3</strong>
+                <span>Furnace Line</span>
+              </button>
+              <button class="level-btn" data-level="4">
+                <strong>SHIFT 4</strong>
+                <span>Core Silo</span>
+              </button>
+            </div>
+            <div class="panel-actions">
+              <button id="btn-play-level" class="btn-primary">START SHIFT</button>
+              <button class="btn-secondary btn-back" data-target="menu-main">BACK</button>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div id="menu-settings" class="menu-panel">
+            <h3 class="panel-title">FACTORY SETTINGS</h3>
+            <div class="settings-list">
+              <label class="setting-row">
+                <span>Sound Effects</span>
+                <input type="checkbox" id="opt-sound" checked />
+              </label>
+              <label class="setting-row">
+                <span>Particle Effects</span>
+                <input type="checkbox" id="opt-particles" checked />
+              </label>
+              <label class="setting-row">
+                <span>Chute Speed</span>
+                <select id="opt-speed">
+                  <option value="360">Normal</option>
+                  <option value="440" selected>Fast</option>
+                  <option value="540">Turbo</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn-secondary btn-back" data-target="menu-main">BACK TO MENU</button>
+          </div>
         </div>
       </div>
 
@@ -65,7 +131,10 @@
             <span>FINAL SCORE</span>
             <strong id="final-score">0</strong>
           </div>
-          <button id="btn-restart" class="btn-primary">RESTART SHIFT</button>
+          <div class="panel-actions">
+            <button id="btn-restart" class="btn-primary">RESTART SHIFT</button>
+            <button id="btn-gameover-menu" class="btn-secondary">MAIN MENU</button>
+          </div>
         </div>
       </div>
     </main>

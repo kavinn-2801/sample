@@ -241,6 +241,117 @@ kbd {
   transform: translateY(1px);
 }
 
+.btn-secondary {
+  background: #28211a;
+  color: var(--text-main);
+  border: 1px solid var(--border-brass);
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.btn-secondary:hover {
+  background: #362c22;
+  transform: translateY(-1px);
+}
+
+.menu-panel {
+  display: none;
+}
+
+.menu-panel.active {
+  display: block;
+}
+
+.menu-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.menu-buttons .btn-primary {
+  grid-column: 1 / -1;
+}
+
+.panel-title {
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: var(--accent-amber);
+  margin-bottom: 12px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.level-btn {
+  background: #14110e;
+  border: 1px solid #3c3022;
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.level-btn strong {
+  display: block;
+  font-size: 13px;
+  color: var(--accent-gold);
+}
+
+.level-btn span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.level-btn.active,
+.level-btn:hover {
+  border-color: var(--accent-amber);
+  background: #251e17;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #14110e;
+  border: 1px solid #352b1f;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.setting-row select {
+  background: #28211a;
+  color: var(--text-main);
+  border: 1px solid var(--border-brass);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
 .footer-bar {
   display: flex;
   flex-wrap: wrap;

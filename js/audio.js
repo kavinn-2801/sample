@@ -1,6 +1,7 @@
 export class SoundFX {
   constructor() {
     this.ctx = null;
+    this.enabled = true;
   }
 
   _ensureContext() {
@@ -16,6 +17,7 @@ export class SoundFX {
   }
 
   playTone(freq, duration = 0.08, type = "sine", volume = 0.08) {
+    if (!this.enabled) return;
     this._ensureContext();
     if (!this.ctx) return;
 

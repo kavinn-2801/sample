@@ -10,12 +10,15 @@ export class GranaryGame {
     this.height = canvas.height;
 
     this.state = "start"; // start | playing | paused | gameover
+    this.startLevel = 1;
+    this.particlesEnabled = true;
+    this.chuteSpeed = 440;
     this.reset();
   }
 
   reset() {
-    this.score = 0;
-    this.level = 1;
+    this.score = (this.startLevel - 1) * 250;
+    this.level = this.startLevel;
     this.siloLoad = 25; // 0..100
     this.temp = 28; // 20..120 °C
     this.rheostat = 0.45; // 0..1 power setting
@@ -25,7 +28,7 @@ export class GranaryGame {
       y: this.height - 64,
       width: 110,
       height: 24,
-      speed: 440,
+      speed: this.chuteSpeed,
     };
 
     this.grains = [];
@@ -182,6 +185,7 @@ export class GranaryGame {
   }
 
   _spawnBurst(x, y, color) {
+    if (!this.particlesEnabled) return;
     for (let i = 0; i < 8; i++) {
       this.particles.push({
         x,
@@ -206,24 +210,7 @@ export class GranaryGame {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Background grid
-    ctx.fillStyle = "#110e0b";
-    ctx.fillRect(0, 0, this.width, this.height);
-
-    ctx.strokeStyle = "rgba(107, 84, 56, 0.14)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < this.width; x += 48) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < this.height; y += 48) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
-      ctx.stroke();
-    }
+    this._renderFactoryBackground(ctx);
 
     // Rheostat gauge on left
     this._renderGauge(24, 36, 20, 180, this.rheostat, "#f59e0b", "RHEO");
@@ -291,5 +278,73 @@ export class GranaryGame {
     ctx.font = "bold 10px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(label, x + w / 2, y + h + 14);
+  }
+
+  _renderFactoryBackground(ctx) {
+    // Warm industrial sky/wall gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
+    bgGrad.addColorStop(0, "#1c1611");
+    bgGrad.addColorStop(0.65, "#14100c");
+    bgGrad.addColorStop(1, "#0b0907");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // Distant factory silhouettes (silos & smokestacks)
+    ctx.fillStyle = "#1f1914";
+    ctx.fillRect(80, 140, 74, 340);
+    ctx.beginPath();
+    ctx.arc(117, 140, 37, Math.PI, 0);
+    ctx.fill();
+
+    ctx.fillRect(166, 175, 58, 305);
+    ctx.beginPath();
+    ctx.arc(195, 175, 29, Math.PI, 0);
+    ctx.fill();
+
+    ctx.fillRect(730, 120, 82, 360);
+    ctx.beginPath();
+    ctx.arc(771, 120, 41, Math.PI, 0);
+    ctx.fill();
+
+    // Smokestack
+    ctx.fillRect(838, 70, 26, 410);
+
+    // Overhead steel truss & conveyor beam
+    ctx.strokeStyle = "#2e251d";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 88);
+    ctx.lineTo(this.width, 88);
+    ctx.moveTo(0, 108);
+    ctx.lineTo(this.width, 108);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    for (let x = 0; x < this.width; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, 88);
+      ctx.lineTo(x + 24, 108);
+      ctx.lineTo(x + 48, 88);
+      ctx.stroke();
+    }
+
+    // Subtle amber factory lights
+    for (let x = 160; x <= 800; x += 320) {
+      const glow = ctx.createRadialGradient(x, 112, 4, x, 112, 110);
+      glow.addColorStop(0, "rgba(245, 158, 11, 0.16)");
+      glow.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - 110, 112, 220, 220);
+    }
+
+    // Factory floor
+    ctx.fillStyle = "#19140f";
+    ctx.fillRect(0, this.height - 32, this.width, 32);
+    ctx.strokeStyle = "#4a3b2c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, this.height - 32);
+    ctx.lineTo(this.width, this.height - 32);
+    ctx.stroke();
   }
 }
