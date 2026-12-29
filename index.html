@@ -18,20 +18,32 @@
       </div>
       <div class="hud-stats">
         <div class="stat-box">
+          <span class="stat-label">LEVEL</span>
+          <span id="hud-level" class="stat-value">1</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">MOVES</span>
+          <span id="hud-moves" class="stat-value">25</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">OBJECTIVE</span>
+          <span id="hud-objective" class="stat-value">0/250</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">CONVEYOR</span>
+          <span id="hud-conveyor" class="stat-value status-active">ACTIVE</span>
+        </div>
+        <div class="stat-box">
           <span class="stat-label">SCORE</span>
           <span id="hud-score" class="stat-value">0</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">SILO LOAD</span>
-          <span id="hud-load" class="stat-value">0%</span>
-        </div>
-        <div class="stat-box">
           <span class="stat-label">TEMP</span>
-          <span id="hud-temp" class="stat-value">24°C</span>
+          <span id="hud-temp" class="stat-value">28°C</span>
         </div>
-        <div class="stat-box">
-          <span class="stat-label">SHIFT</span>
-          <span id="hud-level" class="stat-value">1</span>
+        <div class="hud-actions">
+          <button id="btn-hud-pause" class="btn-hud" title="Pause / Resume">PAUSE</button>
+          <button id="btn-hud-restart" class="btn-hud" title="Restart Level">RESTART</button>
         </div>
       </div>
     </header>

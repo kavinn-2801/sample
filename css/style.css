@@ -98,9 +98,45 @@ body {
 }
 
 .stat-value {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--accent-gold);
+}
+
+.status-active {
+  color: var(--accent-green);
+}
+
+.status-warn {
+  color: var(--accent-amber);
+}
+
+.status-danger {
+  color: var(--accent-red);
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-hud {
+  background: #28211a;
+  color: var(--text-main);
+  border: 1px solid var(--border-brass);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-hud:hover {
+  background: #3a3025;
+  border-color: var(--accent-amber);
 }
 
 .canvas-stage {

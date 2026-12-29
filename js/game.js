@@ -19,6 +19,7 @@ export class GranaryGame {
   reset() {
     this.score = (this.startLevel - 1) * 250;
     this.level = this.startLevel;
+    this.movesRemaining = 25;
     this.siloLoad = 25; // 0..100
     this.temp = 28; // 20..120 °C
     this.rheostat = 0.45; // 0..1 power setting
@@ -37,11 +38,27 @@ export class GranaryGame {
     this.ventCooldown = 0;
     this.elapsed = 0;
 
+    this._emitHud();
+  }
+
+  _getConveyorStatus() {
+    if (this.state === "paused") return "PAUSED";
+    if (this.temp >= 80) return "OVERHEAT";
+    if (this.rheostat >= 0.75) return "HIGH";
+    return "ACTIVE";
+  }
+
+  _emitHud() {
+    const levelTarget = this.level * 250;
     this.ui.onHudUpdate({
       score: this.score,
       load: Math.round(this.siloLoad),
       temp: Math.round(this.temp),
       level: this.level,
+      moves: this.movesRemaining,
+      objective: `${Math.min(this.score, levelTarget)}/${levelTarget}`,
+      conveyor: this._getConveyorStatus(),
+      paused: this.state === "paused",
     });
   }
 
@@ -56,6 +73,7 @@ export class GranaryGame {
     } else if (this.state === "paused") {
       this.state = "playing";
     }
+    this._emitHud();
   }
 
   update(dt) {
@@ -68,7 +86,11 @@ export class GranaryGame {
     }
 
     this.elapsed += dt;
+    const prevLevel = this.level;
     this.level = 1 + Math.floor(this.score / 250);
+    if (this.level > prevLevel) {
+      this.movesRemaining = 25;
+    }
 
     // Chute movement
     let moveDir = 0;
@@ -89,6 +111,7 @@ export class GranaryGame {
     if (this.ventCooldown > 0) this.ventCooldown -= dt;
     if (this.input.wasJustPressed("Space") && this.ventCooldown <= 0) {
       this.temp = Math.max(20, this.temp - 18);
+      this.movesRemaining = Math.max(0, this.movesRemaining - 1);
       this.ventCooldown = 1.6;
       this.audio.ventSteam();
       for (let i = 0; i < 16; i++) {
@@ -176,12 +199,7 @@ export class GranaryGame {
       this._triggerGameOver("SILO STARVATION", "Grain flow dropped to 0%. Catch more grain!");
     }
 
-    this.ui.onHudUpdate({
-      score: this.score,
-      load: Math.round(this.siloLoad),
-      temp: Math.round(this.temp),
-      level: this.level,
-    });
+    this._emitHud();
   }
 
   _spawnBurst(x, y, color) {

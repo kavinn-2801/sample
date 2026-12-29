@@ -4,9 +4,13 @@ import { GranaryGame } from "./game.js";
 
 const canvas = document.getElementById("gameCanvas");
 const hudScore = document.getElementById("hud-score");
-const hudLoad = document.getElementById("hud-load");
 const hudTemp = document.getElementById("hud-temp");
 const hudLevel = document.getElementById("hud-level");
+const hudMoves = document.getElementById("hud-moves");
+const hudObjective = document.getElementById("hud-objective");
+const hudConveyor = document.getElementById("hud-conveyor");
+const btnHudPause = document.getElementById("btn-hud-pause");
+const btnHudRestart = document.getElementById("btn-hud-restart");
 
 const overlayStart = document.getElementById("overlay-start");
 const overlayGameOver = document.getElementById("overlay-gameover");
@@ -30,11 +34,19 @@ const input = new InputHandler();
 const audio = new SoundFX();
 
 const game = new GranaryGame(canvas, input, audio, {
-  onHudUpdate: ({ score, load, temp, level }) => {
+  onHudUpdate: ({ score, temp, level, moves, objective, conveyor, paused }) => {
     hudScore.textContent = score;
-    hudLoad.textContent = `${load}%`;
     hudTemp.textContent = `${temp}°C`;
     hudLevel.textContent = level;
+    hudMoves.textContent = moves;
+    hudObjective.textContent = objective;
+    hudConveyor.textContent = conveyor;
+    hudConveyor.className = "stat-value " + (
+      conveyor === "OVERHEAT" ? "status-danger" :
+      conveyor === "HIGH" || conveyor === "PAUSED" ? "status-warn" :
+      "status-active"
+    );
+    btnHudPause.textContent = paused ? "RESUME" : "PAUSE";
   },
   onGameOver: (title, reason, score) => {
     gameOverTitle.textContent = title;
@@ -88,6 +100,16 @@ optSpeed.addEventListener("change", () => {
 });
 
 btnRestart.addEventListener("click", () => {
+  overlayGameOver.classList.remove("active");
+  game.start();
+});
+
+btnHudPause.addEventListener("click", () => {
+  game.togglePause();
+});
+
+btnHudRestart.addEventListener("click", () => {
+  overlayStart.classList.remove("active");
   overlayGameOver.classList.remove("active");
   game.start();
 });
